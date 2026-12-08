@@ -159,7 +159,9 @@ void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
     // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
 }
 
-
+void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
+    // TODO: Tampilkan daftar riwayat penggunaan dan hitung total waktu serta estimasi kWh
+}
 
 int getValidatedInt(const char *prompt, int min, int max) {
     // TODO: Validasi input integer dalam rentang min - max
