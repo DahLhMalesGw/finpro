@@ -1,6 +1,6 @@
 // Nama & NPM Anggota Kelompok:
 // 1. Muhammad Rafka Adiwiguna - 2606779470
-// 2. [Nama Anggota 2] - [NPM]
+// 2. Banyu Afif Rayyan - 2606778354
 // 3. [Nama Anggota 3] - [NPM]
 // Kode Tugas: PA - Final Project: Electronic Appliance Simulation (Mixer)
 
@@ -123,7 +123,20 @@ int main(void) {
 }
 
 void initMixer(Mixer *m) {
-    // TODO: Inisialisasi nilai awal struct Mixer
+    printf("=== SETUP AWAL MIXER ===\n");
+    printf("Masukkan nama/merk mixer: ");
+    fgets(m->name, MAX_STR, stdin);
+    m->name[strcspn(m->name, "\n")] = 0;
+
+    m->base_power_watts = getValidatedInt("Masukkan daya listrik mixer (100 - 1500 Watt): ", 100, 1500);
+
+    m->mode = MODE_OFF;
+    m->setting.speed_level = 0;
+    m->remaining_time = 0;
+    m->current_run_time = 0;
+    m->safety = SAFE_OK;
+    m->is_bowl_attached = true;
+    m->dough_weight_grams = 0;
 }
 
 void displayStatus(const Mixer *m) {
@@ -131,11 +144,43 @@ void displayStatus(const Mixer *m) {
 }
 
 void togglePower(Mixer *m) {
-    // TODO: Ubah status power mixer (OFF <-> READY)
+    if (m->mode == MODE_OFF) {
+        m->mode = MODE_READY;
+        m->safety = SAFE_OK;
+        printf("Mixer dinyalakan. Status sekarang: READY.\n");
+    } else {
+        m->mode = MODE_OFF;
+        m->setting.speed_level = 0;
+        m->remaining_time = 0;
+        m->current_run_time = 0;
+        m->safety = SAFE_OK;
+        printf("Mixer dimatikan. Status sekarang: OFF.\n");
+    }
 }
 
 void setSpeedAndDuration(Mixer *m) {
-    // TODO: Validasi mode, atur level kecepatan (1-5) dan durasi mixing
+    if (m->mode == MODE_OFF) {
+        printf("Gagal, nyalakan mixer dulu\n");
+        return;
+    }
+    if (m->mode == MODE_SAFETY_STOP) {
+        printf("Gagal! Mixer sedang SAFETY STOP\n");
+        return;
+    }
+
+
+    int speed = getValidatedInt("Masukkan level kecepatan (1-5): ", 1, 5);
+
+    int duration = getValidatedInt("Masukkan durasi mixing dalam detik (1-300): ", 1, 300);
+
+    m->mode = MODE_MIXING;
+    m->setting.speed_level = speed;
+    m->remaining_time = duration;
+    m->current_run_time = 0;
+
+    if (validateSafety(m)) {
+        printf("Mixer mulai berjalan pada kecepatan %d selama %d detik.\n", speed, duration);
+    }
 }
 
 void activateTurbo(Mixer *m) {
@@ -164,6 +209,24 @@ void displayUsageStats(const UsageRecord history[], int count, int power_watts) 
 }
 
 int getValidatedInt(const char *prompt, int min, int max) {
-    // TODO: Validasi input integer dalam rentang min - max
-    return 0;
+    int input;
+
+    while (true) {
+        printf("%s", prompt);
+
+        if (scanf("%d", &input) == 1) {
+            if (input >= min && input <= max) {
+                while (getchar() != '\n');
+                return input;
+            }
+        }
+
+        printf("Invalid input\n");
+
+        while (getchar() != '\n') {
+        
+
+        }
+    }
+
 }
