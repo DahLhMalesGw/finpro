@@ -177,6 +177,24 @@ void displayUsageStats(const UsageRecord history[], int count, int power_watts) 
 }
 
 int getValidatedInt(const char *prompt, int min, int max) {
-    // TODO: Validasi input integer dalam rentang min - max
-    return 0;
+    int input;
+
+    while (true) {
+        printf("%s", prompt);
+
+        if (scanf("%d", &input) == 1) {
+            if (input >= min && input <= max) {
+                while (getchar() != '\n');
+                return input;
+            }
+        }
+
+        printf("Invalid input\n");
+
+        while (getchar() != '\n') {
+        
+
+        }
+    }
+
 }
