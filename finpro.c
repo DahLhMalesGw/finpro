@@ -144,7 +144,18 @@ void displayStatus(const Mixer *m) {
 }
 
 void togglePower(Mixer *m) {
-    // TODO: Ubah status power mixer (OFF <-> READY)
+    if (m->mode == MODE_OFF) {
+        m->mode = MODE_READY;
+        m->safety = SAFE_OK;
+        printf("Mixer dinyalakan. Status sekarang: READY.\n");
+    } else {
+        m->mode = MODE_OFF;
+        m->setting.speed_level = 0;
+        m->remaining_time = 0;
+        m->current_run_time = 0;
+        m->safety = SAFE_OK;
+        printf("Mixer dimatikan. Status sekarang: OFF.\n");
+    }
 }
 
 void setSpeedAndDuration(Mixer *m) {
