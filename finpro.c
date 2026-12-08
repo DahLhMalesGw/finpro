@@ -12,7 +12,6 @@
 #define MAX_HISTORY 100
 #define MAX_STR 50
 
-// 1. Enumerations untuk Mode dan Status Keamanan
 typedef enum {
     MODE_OFF,
     MODE_READY,
@@ -27,7 +26,6 @@ typedef enum {
     ERR_OVERLOAD_DOUGH
 } SafetyStatus;
 
-// 2. Union untuk pengaturan aktif berdasarkan mode
 typedef union {
     int speed_level;      // Digunakan saat MODE_MIXING (1 - 5)
     int turbo_power_watt; // Digunakan saat MODE_TURBO
