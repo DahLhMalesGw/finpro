@@ -27,8 +27,8 @@ typedef enum {
 } SafetyStatus;
 
 typedef union {
-    int speed_level;      // Digunakan saat MODE_MIXING (1 - 5)
-    int turbo_power_watt; // Digunakan saat MODE_TURBO
+    int speed_level;      
+    int turbo_power_watt;
 } ActiveSetting;
 
 // 3. Struct Utama Appliance
@@ -159,9 +159,7 @@ void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
     // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
 }
 
-void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
-    // TODO: Tampilkan daftar riwayat penggunaan dan hitung total waktu serta estimasi kWh
-}
+
 
 int getValidatedInt(const char *prompt, int min, int max) {
     // TODO: Validasi input integer dalam rentang min - max
