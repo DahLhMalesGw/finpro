@@ -1,6 +1,6 @@
 // Nama & NPM Anggota Kelompok:
 // 1. Muhammad Rafka Adiwiguna - 2606779470
-// 2. [Nama Anggota 2] - [NPM]
+// 2. Banyu Afif Rayyan - 2606778354
 // 3. [Nama Anggota 3] - [NPM]
 // Kode Tugas: PA - Final Project: Electronic Appliance Simulation (Mixer)
 
@@ -123,7 +123,20 @@ int main(void) {
 }
 
 void initMixer(Mixer *m) {
-    // TODO: Inisialisasi nilai awal struct Mixer
+    printf("=== SETUP AWAL MIXER ===\n");
+    printf("Masukkan nama/merk mixer: ");
+    fgets(m->name, MAX_STR, stdin);
+    m->name[strcspn(m->name, "\n")] = 0;
+
+    m->base_power_watts = getValidatedInt("Masukkan daya listrik mixer (100 - 1500 Watt): ", 100, 1500);
+
+    m->mode = MODE_OFF;
+    m->setting.speed_level = 0;
+    m->remaining_time = 0;
+    m->current_run_time = 0;
+    m->safety = SAFE_OK;
+    m->is_bowl_attached = true;
+    m->dough_weight_grams = 0;
 }
 
 void displayStatus(const Mixer *m) {
