@@ -1,0 +1,171 @@
+// Nama & NPM Anggota Kelompok:
+// 1. Muhammad Rafka Adiwiguna - 2606779470
+// 2. [Nama Anggota 2] - [NPM]
+// 3. [Nama Anggota 3] - [NPM]
+// Kode Tugas: PA - Final Project: Electronic Appliance Simulation (Mixer)
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdbool.h>
+
+#define MAX_HISTORY 100
+#define MAX_STR 50
+
+// 1. Enumerations untuk Mode dan Status Keamanan
+typedef enum {
+    MODE_OFF,
+    MODE_READY,
+    MODE_MIXING,
+    MODE_TURBO,
+    MODE_SAFETY_STOP
+} MixerMode;
+
+typedef enum {
+    SAFE_OK,
+    ERR_NO_BOWL,
+    ERR_OVERLOAD_DOUGH
+} SafetyStatus;
+
+// 2. Union untuk pengaturan aktif berdasarkan mode
+typedef union {
+    int speed_level;      // Digunakan saat MODE_MIXING (1 - 5)
+    int turbo_power_watt; // Digunakan saat MODE_TURBO
+} ActiveSetting;
+
+// 3. Struct Utama Appliance
+typedef struct {
+    char name[MAX_STR];
+    int base_power_watts;
+    MixerMode mode;
+    ActiveSetting setting;
+    int remaining_time;     // dalam detik
+    int current_run_time;   // durasi berjalan pada sesi aktif
+    SafetyStatus safety;
+    bool is_bowl_attached;
+    int dough_weight_grams;
+} Mixer;
+
+// 4. Struct untuk Riwayat Penggunaan
+typedef struct {
+    char mode_name[MAX_STR];
+    int setting_val;
+    int duration_seconds;
+} UsageRecord;
+
+// Array nama mode sebagai string
+const char *MODE_NAMES[] = {
+    "OFF",
+    "READY",
+    "MIXING",
+    "TURBO",
+    "SAFETY STOP"
+};
+
+// Prototipe Fungsi (Minimal 8 fungsi di luar main)
+void initMixer(Mixer *m);
+void displayStatus(const Mixer *m);
+void togglePower(Mixer *m);
+void setSpeedAndDuration(Mixer *m);
+void activateTurbo(Mixer *m);
+void configurePhysicalState(Mixer *m);
+bool validateSafety(Mixer *m);
+void runOneSecond(Mixer *m, UsageRecord history[], int *history_count);
+void recordHistory(UsageRecord history[], int *count, const Mixer *m);
+void displayUsageStats(const UsageRecord history[], int count, int power_watts);
+int getValidatedInt(const char *prompt, int min, int max);
+
+int main(void) {
+    Mixer myMixer;
+    UsageRecord history[MAX_HISTORY];
+    int historyCount = 0;
+    int choice = -1;
+
+    initMixer(&myMixer);
+
+    while (choice != 0) {
+        displayStatus(&myMixer);
+        printf("\n=== PANEL KONTROL MIXER ===\n");
+        printf("1. Tombol Power (ON/OFF)\n");
+        printf("2. Atur Kecepatan (1-5) & Durasi\n");
+        printf("3. Tombol Turbo\n");
+        printf("4. Kondisi Fisik (Mangkuk & Berat Adonan)\n");
+        printf("5. Jalankan 1 Detik (Simulasi Waktu)\n");
+        printf("6. Lihat Riwayat & Statistik Energi\n");
+        printf("0. Keluar Program\n");
+
+        choice = getValidatedInt("Pilih menu (0-6): ", 0, 6);
+
+        switch (choice) {
+            case 1:
+                togglePower(&myMixer);
+                break;
+            case 2:
+                setSpeedAndDuration(&myMixer);
+                break;
+            case 3:
+                activateTurbo(&myMixer);
+                break;
+            case 4:
+                configurePhysicalState(&myMixer);
+                break;
+            case 5:
+                runOneSecond(&myMixer, history, &historyCount);
+                break;
+            case 6:
+                displayUsageStats(history, historyCount, myMixer.base_power_watts);
+                break;
+            case 0:
+                printf("Keluar dari simulasi...\n");
+                break;
+        }
+    }
+
+    return 0;
+}
+
+void initMixer(Mixer *m) {
+    // TODO: Inisialisasi nilai awal struct Mixer
+}
+
+void displayStatus(const Mixer *m) {
+    // TODO: Tampilkan status mixer saat ini (mode, setting, sisa waktu, safety)
+}
+
+void togglePower(Mixer *m) {
+    // TODO: Ubah status power mixer (OFF <-> READY)
+}
+
+void setSpeedAndDuration(Mixer *m) {
+    // TODO: Validasi mode, atur level kecepatan (1-5) dan durasi mixing
+}
+
+void activateTurbo(Mixer *m) {
+    // TODO: Aktifkan mode TURBO dan atur daya ekstra serta durasi singkat
+}
+
+void configurePhysicalState(Mixer *m) {
+    // TODO: Atur kondisi fisik (status mangkuk terpasang/lepas dan berat adonan)
+}
+
+bool validateSafety(Mixer *m) {
+    // TODO: Periksa kondisi keamanan (mangkuk terpasang & beban adonan vs kecepatan)
+    return true;
+}
+
+void runOneSecond(Mixer *m, UsageRecord history[], int *history_count) {
+    // TODO: Kurangi sisa waktu 1 detik, cek safety, dan catat riwayat jika selesai
+}
+
+void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
+    // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
+}
+
+void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
+    // TODO: Tampilkan daftar riwayat penggunaan dan hitung total waktu serta estimasi kWh
+}
+
+int getValidatedInt(const char *prompt, int min, int max) {
+    // TODO: Validasi input integer dalam rentang min - max
+    return 0;
+}
