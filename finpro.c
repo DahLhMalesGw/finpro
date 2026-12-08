@@ -159,7 +159,28 @@ void togglePower(Mixer *m) {
 }
 
 void setSpeedAndDuration(Mixer *m) {
-    // TODO: Validasi mode, atur level kecepatan (1-5) dan durasi mixing
+    if (m->mode == MODE_OFF) {
+        printf("Gagal, nyalakan mixer dulu\n");
+        return;
+    }
+    if (m->mode == MODE_SAFETY_STOP) {
+        printf("Gagal! Mixer sedang SAFETY STOP\n");
+        return;
+    }
+
+
+    int speed = getValidatedInt("Masukkan level kecepatan (1-5): ", 1, 5);
+
+    int duration = getValidatedInt("Masukkan durasi mixing dalam detik (1-300): ", 1, 300);
+
+    m->mode = MODE_MIXING;
+    m->setting.speed_level = speed;
+    m->remaining_time = duration;
+    m->current_run_time = 0;
+
+    if (validateSafety(m)) {
+        printf("Mixer mulai berjalan pada kecepatan %d selama %d detik.\n", speed, duration);
+    }
 }
 
 void activateTurbo(Mixer *m) {
