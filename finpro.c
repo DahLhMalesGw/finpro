@@ -1,7 +1,7 @@
 // Nama & NPM Anggota Kelompok:
 // 1. Muhammad Rafka Adiwiguna - 2606779470
 // 2. Banyu Afif Rayyan - 2606778354
-// 3. [Nama Anggota 3] - [NPM]
+// 3. Muhammad Naufal Hafiy - 2606779445
 // Kode Tugas: PA - Final Project: Electronic Appliance Simulation (Mixer)
 
 #include <stdio.h>
