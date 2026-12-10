@@ -293,7 +293,23 @@ void runOneSecond(Mixer *m, UsageRecord history[], int *history_count) {
 
 
 void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
-    // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
+    if (*count >= MAX_HISTORY) {
+        printf("Riwayat penuh, sesi tidak dicatat.\n");
+        return;
+    }
+
+    // Simpan data sesi ke slot kosong berikutnya
+    strcpy(history[*count].mode_name, MODE_NAMES[m->mode]);
+    if (m->mode == MODE_TURBO) {
+        history[*count].setting_val = m->setting.turbo_power_watt;
+    } else {
+        history[*count].setting_val = m->setting.speed_level;
+    }
+    history[*count].duration_seconds = m->current_run_time;
+
+    // Jumlah catatan bertambah 1
+    (*count)++;
+
 }
 
 void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
