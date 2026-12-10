@@ -136,12 +136,22 @@ void initMixer(Mixer *m) {
 }
 
 void displayStatus(const Mixer *m) {
-    // TODO: Tampilkan status mixer saat ini (mode, setting, sisa waktu, safety)
-    printf("Status Mixer: %s\n", m->name);
-    printf("Mode: %s\n", m->mode == MODE_OFF ? "OFF" : (m->mode == MODE_READY ? "READY" : "MIXING"));
-    printf("Kecepatan: %d\n", m->setting.speed_level);
-    printf("Sisa Waktu: %d detik\n", m->remaining_time);
-    printf("Keamanan: %s\n", m->safety == SAFE_OK ? "OK" : "TIDAK AMAN");
+    printf("\n----------------------------------------\n");
+    printf("Status Mixer : %s (%d W)\n", m->name, m->base_power_watts);
+    printf("Mode         : %s\n", MODE_NAMES[m->mode]);
+    
+    if (m->mode == MODE_MIXING) {
+        printf("Kecepatan    : Level %d\n", m->setting.speed_level);
+    } else if (m->mode == MODE_TURBO) {
+        printf("Daya Turbo   : %d W\n", m->setting.turbo_power_watt);
+    }
+    
+    printf("Sisa Waktu   : %d detik\n", m->remaining_time);
+    printf("Mangkuk      : %s | Beban Adonan: %d gram\n", 
+           m->is_bowl_attached ? "Terpasang" : "TIDAK TERPASANG", 
+           m->dough_weight_grams);
+    printf("Keamanan     : %s\n", m->safety == SAFE_OK ? "OK" : "TIDAK AMAN");
+    printf("----------------------------------------\n");
 }
 
 void togglePower(Mixer *m) {
