@@ -195,15 +195,75 @@ void setSpeedAndDuration(Mixer *m) {
 }
 
 void activateTurbo(Mixer *m) {
-    // TODO: Aktifkan mode TURBO dan atur daya ekstra serta durasi singkat
+    if (m->mode == MODE_OFF) {
+        printf("Gagal, nyalakan mixer terlebih dahulu!\n");
+        return;
+    }
+    if (m->mode == MODE_SAFETY_STOP) {
+        printf("Gagal! Mixer sedang dalam kondisi SAFETY STOP. Perbaiki kondisi fisik terlebih dahulu.\n");
+        return;
+    }
+
+    int duration = getValidatedInt("Masukkan durasi mode Turbo dalam detik (1-30): ", 1, 30);
+
+    m->mode = MODE_TURBO;
+    m->setting.turbo_power_watt = m->base_power_watts + 150;
+    m->remaining_time = duration;
+    m->current_run_time = 0;
+
+    if (validateSafety(m)) {
+        printf("Mode TURBO aktif pada daya %d W selama %d detik.\n",
+               m->setting.turbo_power_watt, m->remaining_time);
+    }
 }
 
 void configurePhysicalState(Mixer *m) {
-    // TODO: Atur kondisi fisik (status mangkuk terpasang/lepas dan berat adonan)
+    int bowl_choice = getValidatedInt("Apakah mangkuk terpasang? (1 = Ya, 0 = Tidak): ", 0, 1);
+    m->is_bowl_attached = (bowl_choice == 1);
+
+    m->dough_weight_grams = getValidatedInt("Masukkan berat adonan saat ini (0 - 3000 gram): ", 0, 3000);
+
+    printf("Kondisi fisik diperbarui: Mangkuk %s, Berat Adonan %d gram.\n",
+           m->is_bowl_attached ? "Terpasang" : "Tidak Terpasang",
+           m->dough_weight_grams);
+
+    // Jika sebelumnya mixer berhenti karena SAFETY STOP, cek apakah kondisi sekarang sudah aman
+    if (m->mode == MODE_SAFETY_STOP) {
+        if (validateSafety(m)) {
+            m->mode = MODE_READY;
+            m->remaining_time = 0;
+            m->current_run_time = 0;
+            printf("Kondisi fisik sudah aman. Mixer kembali ke status READY.\n");
+        }
+    } else if (m->mode == MODE_MIXING || m->mode == MODE_TURBO) {
+        // Jika diubah saat mixer sedang berjalan, langsung periksa ulang keamanannya
+        validateSafety(m);
+    }
 }
 
 bool validateSafety(Mixer *m) {
-    // TODO: Periksa kondisi keamanan (mangkuk terpasang & beban adonan vs kecepatan)
+    // Kondisi Keamanan 1: Mangkuk wajib terpasang
+    if (!m->is_bowl_attached) {
+        m->safety = ERR_NO_BOWL;
+        if (m->mode == MODE_MIXING || m->mode == MODE_TURBO) {
+            m->mode = MODE_SAFETY_STOP;
+            m->remaining_time = 0;
+        }
+        printf("[PERINGATAN KEAMANAN] Mangkuk tidak terpasang! Mixer tidak dapat beroperasi.\n");
+        return false;
+    }
+
+    // Kondisi Keamanan 2: Adonan berat (> 1000 gram) tidak boleh memakai kecepatan > 3 atau mode Turbo
+    if ((m->mode == MODE_MIXING && m->dough_weight_grams > 1000 && m->setting.speed_level > 3) ||
+        (m->mode == MODE_TURBO && m->dough_weight_grams > 1000)) {
+        m->safety = ERR_OVERLOAD_DOUGH;
+        m->mode = MODE_SAFETY_STOP;
+        m->remaining_time = 0;
+        printf("[PERINGATAN KEAMANAN] Adonan terlalu berat (> 1000g) untuk kecepatan ini! Mixer dihentikan.\n");
+        return false;
+    }
+
+    m->safety = SAFE_OK;
     return true;
 }
 
