@@ -268,8 +268,29 @@ bool validateSafety(Mixer *m) {
 }
 
 void runOneSecond(Mixer *m, UsageRecord history[], int *history_count) {
-    // TODO: Kurangi sisa waktu 1 detik, cek safety, dan catat riwayat jika selesai
+    if (m->mode != MODE_MIXING && m->mode != MODE_TURBO) {
+        printf("Mixer tidak sedang berjalan.\n");
+        return;
+    }
+
+    
+    if (!validateSafety(m)) {
+        return;
+    }
+
+    
+    m->remaining_time--;
+    m->current_run_time++;
+    printf("Sisa waktu: %d detik\n", m->remaining_time);
+
+    
+    if (m->remaining_time == 0) {
+        recordHistory(history, history_count, m);
+        m->mode = MODE_READY;
+        printf("Selesai! Mixer kembali READY.\n");
+    }
 }
+
 
 void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
     // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
