@@ -31,27 +31,24 @@ typedef union {
     int turbo_power_watt;
 } ActiveSetting;
 
-// 3. Struct Utama Appliance
 typedef struct {
     char name[MAX_STR];
     int base_power_watts;
     MixerMode mode;
     ActiveSetting setting;
-    int remaining_time;     // dalam detik
-    int current_run_time;   // durasi berjalan pada sesi aktif
+    int remaining_time; 
+    int current_run_time; 
     SafetyStatus safety;
     bool is_bowl_attached;
     int dough_weight_grams;
 } Mixer;
 
-// 4. Struct untuk Riwayat Penggunaan
 typedef struct {
     char mode_name[MAX_STR];
     int setting_val;
     int duration_seconds;
 } UsageRecord;
 
-// Array nama mode sebagai string
 const char *MODE_NAMES[] = {
     "OFF",
     "READY",
@@ -60,7 +57,6 @@ const char *MODE_NAMES[] = {
     "SAFETY STOP"
 };
 
-// Prototipe Fungsi (Minimal 8 fungsi di luar main)
 void initMixer(Mixer *m);
 void displayStatus(const Mixer *m);
 void togglePower(Mixer *m);
@@ -124,6 +120,7 @@ int main(void) {
 
 void initMixer(Mixer *m) {
     // TODO: Inisialisasi nilai awal struct Mixer
+    
 }
 
 void displayStatus(const Mixer *m) {
