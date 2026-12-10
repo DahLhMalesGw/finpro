@@ -313,8 +313,35 @@ void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
 }
 
 void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
-    // TODO: Tampilkan daftar riwayat penggunaan dan hitung total waktu serta estimasi kWh
+     if (count == 0) {
+        printf("Belum ada riwayat penggunaan.\n");
+        return;
+    }
+
+    int total_time = 0;
+    double total_kwh = 0;
+
+    printf("\n=== RIWAYAT PENGGUNAAN ===\n");
+    for (int i = 0; i < count; i++) {
+        printf("%d. %s | Setting: %d | Durasi: %d detik\n",
+               i + 1, history[i].mode_name, history[i].setting_val, history[i].duration_seconds);
+
+        
+        int daya = power_watts;
+        if (strcmp(history[i].mode_name, "TURBO") == 0) {
+            daya = history[i].setting_val;
+        }
+
+        // Energi (kWh) = Daya (W) x Waktu (detik) / 3.600.000
+        total_time += history[i].duration_seconds;
+        total_kwh += (double) daya * history[i].duration_seconds / 3600000.0;
+    }
+
+    printf("--------------------------\n");
+    printf("Total waktu    : %d detik\n", total_time);
+    printf("Estimasi energi: %.6f kWh\n", total_kwh);
 }
+
 
 int getValidatedInt(const char *prompt, int min, int max) {
     int input;
