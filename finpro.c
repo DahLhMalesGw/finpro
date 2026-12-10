@@ -120,7 +120,15 @@ int main(void) {
 
 void initMixer(Mixer *m) {
     // TODO: Inisialisasi nilai awal struct Mixer
-    
+    strcpy(m->name, "Mixer 1");
+    m->base_power_watts = 500;
+    m->mode = MODE_OFF;
+    m->setting.turbo_power_watt = 1000;
+    m->remaining_time = 0;
+    m->current_run_time = 0;
+    m->safety = SAFE_OK;
+    m->is_bowl_attached = false;
+    m->dough_weight_grams = 0;
 }
 
 void displayStatus(const Mixer *m) {
