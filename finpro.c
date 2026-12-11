@@ -1,7 +1,7 @@
 // Nama & NPM Anggota Kelompok:
 // 1. Muhammad Rafka Adiwiguna - 2606779470
 // 2. Banyu Afif Rayyan - 2606778354
-// 3. [Nama Anggota 3] - [NPM]
+// 3. Muhammad Naufal Hafiy - 2606779445
 // Kode Tugas: PA - Final Project: Electronic Appliance Simulation (Mixer)
 
 #include <stdio.h>
@@ -268,16 +268,80 @@ bool validateSafety(Mixer *m) {
 }
 
 void runOneSecond(Mixer *m, UsageRecord history[], int *history_count) {
-    // TODO: Kurangi sisa waktu 1 detik, cek safety, dan catat riwayat jika selesai
+    if (m->mode != MODE_MIXING && m->mode != MODE_TURBO) {
+        printf("Mixer tidak sedang berjalan.\n");
+        return;
+    }
+
+    
+    if (!validateSafety(m)) {
+        return;
+    }
+
+    
+    m->remaining_time--;
+    m->current_run_time++;
+    printf("Sisa waktu: %d detik\n", m->remaining_time);
+
+    
+    if (m->remaining_time == 0) {
+        recordHistory(history, history_count, m);
+        m->mode = MODE_READY;
+        printf("Selesai! Mixer kembali READY.\n");
+    }
 }
 
+
 void recordHistory(UsageRecord history[], int *count, const Mixer *m) {
-    // TODO: Simpan catatan sesi penggunaan ke array of structs UsageRecord
+    if (*count >= MAX_HISTORY) {
+        printf("Riwayat penuh, sesi tidak dicatat.\n");
+        return;
+    }
+
+    // Simpan data sesi ke slot kosong berikutnya
+    strcpy(history[*count].mode_name, MODE_NAMES[m->mode]);
+    if (m->mode == MODE_TURBO) {
+        history[*count].setting_val = m->setting.turbo_power_watt;
+    } else {
+        history[*count].setting_val = m->setting.speed_level;
+    }
+    history[*count].duration_seconds = m->current_run_time;
+
+    // Jumlah catatan bertambah 1
+    (*count)++;
+
 }
 
 void displayUsageStats(const UsageRecord history[], int count, int power_watts) {
-    // TODO: Tampilkan daftar riwayat penggunaan dan hitung total waktu serta estimasi kWh
+     if (count == 0) {
+        printf("Belum ada riwayat penggunaan.\n");
+        return;
+    }
+
+    int total_time = 0;
+    double total_kwh = 0;
+
+    printf("\n=== RIWAYAT PENGGUNAAN ===\n");
+    for (int i = 0; i < count; i++) {
+        printf("%d. %s | Setting: %d | Durasi: %d detik\n",
+               i + 1, history[i].mode_name, history[i].setting_val, history[i].duration_seconds);
+
+        
+        int daya = power_watts;
+        if (strcmp(history[i].mode_name, "TURBO") == 0) {
+            daya = history[i].setting_val;
+        }
+
+        // Energi (kWh) = Daya (W) x Waktu (detik) / 3.600.000
+        total_time += history[i].duration_seconds;
+        total_kwh += (double) daya * history[i].duration_seconds / 3600000.0;
+    }
+
+    printf("--------------------------\n");
+    printf("Total waktu    : %d detik\n", total_time);
+    printf("Estimasi energi: %.6f kWh\n", total_kwh);
 }
+
 
 int getValidatedInt(const char *prompt, int min, int max) {
     int input;
